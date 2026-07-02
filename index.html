@@ -16,7 +16,7 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #f0f0f0 0%, #e8e8e8 100%);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
@@ -25,17 +25,17 @@
     }
 
     h1 {
-      color: white;
+      color: #333;
       margin-bottom: 20px;
       font-size: 2.5em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     }
 
     .game-info {
-      color: white;
+      color: #333;
       font-size: 1.1em;
       margin-bottom: 15px;
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(255, 255, 255, 0.7);
       padding: 10px 20px;
       border-radius: 8px;
       display: inline-block;
@@ -43,19 +43,19 @@
 
     canvas {
       display: block;
-      background: #1a1a2e;
-      border: 3px solid white;
+      background: #ffffff;
+      border: 3px solid #ddd;
       border-radius: 8px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
       margin: 20px auto;
       cursor: none;
     }
 
     .controls {
-      color: white;
+      color: #333;
       margin-top: 20px;
       font-size: 0.95em;
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(255, 255, 255, 0.7);
       padding: 15px 20px;
       border-radius: 8px;
       display: inline-block;
@@ -80,7 +80,7 @@
     }
 
     .game-over h2 {
-      color: #667eea;
+      color: #ff69b4;
       font-size: 2em;
       margin-bottom: 15px;
     }
@@ -92,7 +92,7 @@
     }
 
     .game-over button {
-      background: #667eea;
+      background: #ff69b4;
       color: white;
       border: none;
       padding: 12px 30px;
@@ -103,7 +103,7 @@
     }
 
     .game-over button:hover {
-      background: #764ba2;
+      background: #ff1493;
     }
 
     .overlay {
@@ -191,13 +191,15 @@
       }
     }
 
+    const rainbowColors = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#0000FF', '#4B0082', '#9400D3'];
+
     function draw() {
       // Clear canvas
-      ctx.fillStyle = '#1a1a2e';
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Draw grid
-      ctx.strokeStyle = '#2a2a4e';
+      ctx.strokeStyle = '#f0f0f0';
       ctx.lineWidth = 0.5;
       for (let i = 0; i <= tileCount; i++) {
         ctx.beginPath();
@@ -210,18 +212,72 @@
         ctx.stroke();
       }
 
-      // Draw snake
+      // Draw snake with rainbow colors
       snake.forEach((segment, index) => {
-        if (index === 0) {
-          ctx.fillStyle = '#4ecca3';
-        } else {
-          ctx.fillStyle = '#45b393';
-        }
+        ctx.fillStyle = rainbowColors[index % rainbowColors.length];
         ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, gridSize - 2, gridSize - 2);
       });
 
-      // Draw food
-      ctx.fillStyle = '#ff6b6b';
+      // Draw snake head with eyes
+      const head = snake[0];
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.arc(head.x * gridSize + 7, head.y * gridSize + 7, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(head.x * gridSize + gridSize - 7, head.y * gridSize + 7, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw snake head with pupils
+      ctx.fillStyle = 'black';
+      ctx.beginPath();
+      ctx.arc(head.x * gridSize + 7, head.y * gridSize + 7, 1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(head.x * gridSize + gridSize - 7, head.y * gridSize + 7, 1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw tongue from head in direction of movement
+      ctx.strokeStyle = '#FF69B4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(head.x * gridSize + gridSize / 2, head.y * gridSize + gridSize / 2);
+
+      // Extend tongue in direction of movement
+      if (direction.x === 1) ctx.lineTo(head.x * gridSize + gridSize + 5, head.y * gridSize + gridSize / 2);
+      else if (direction.x === -1) ctx.lineTo(head.x * gridSize - 5, head.y * gridSize + gridSize / 2);
+      else if (direction.y === 1) ctx.lineTo(head.x * gridSize + gridSize / 2, head.y * gridSize + gridSize + 5);
+      else if (direction.y === -1) ctx.lineTo(head.x * gridSize + gridSize / 2, head.y * gridSize - 5);
+
+      ctx.stroke();
+
+      // Draw triangle tail
+      ctx.fillStyle = rainbowColors[tailIndex % rainbowColors.length];
+      ctx.beginPath();
+
+      // Create triangle pointing away from movement direction
+      if (direction.x === 1) {
+        ctx.moveTo(tail.x * gridSize - 3, tail.y * gridSize + gridSize / 2);
+        ctx.lineTo(tail.x * gridSize + 3, tail.y * gridSize + 3);
+        ctx.lineTo(tail.x * gridSize + 3, tail.y * gridSize + gridSize - 3);
+      } else if (direction.x === -1) {
+        ctx.moveTo(tail.x * gridSize + gridSize + 3, tail.y * gridSize + gridSize / 2);
+        ctx.lineTo(tail.x * gridSize + gridSize - 3, tail.y * gridSize + 3);
+        ctx.lineTo(tail.x * gridSize + gridSize - 3, tail.y * gridSize + gridSize - 3);
+      } else if (direction.y === 1) {
+        ctx.moveTo(tail.x * gridSize + gridSize / 2, tail.y * gridSize - 3);
+        ctx.lineTo(tail.x * gridSize + 3, tail.y * gridSize + 3);
+        ctx.lineTo(tail.x * gridSize + gridSize - 3, tail.y * gridSize + 3);
+      } else if (direction.y === -1) {
+        ctx.moveTo(tail.x * gridSize + gridSize / 2, tail.y * gridSize + gridSize + 3);
+        ctx.lineTo(tail.x * gridSize + 3, tail.y * gridSize + gridSize - 3);
+        ctx.lineTo(tail.x * gridSize + gridSize - 3, tail.y * gridSize + gridSize - 3);
+      }
+
+      ctx.fill();
+
+      // Draw food - pink circle
+      ctx.fillStyle = '#FF69B4';
       ctx.beginPath();
       ctx.arc(
         food.x * gridSize + gridSize / 2,
